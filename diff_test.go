@@ -75,8 +75,8 @@ func TestDiffNestedPaths(t *testing.T) {
 }
 
 func TestDiffProps(t *testing.T) {
-	old := []VNode{El("input", Props{"class": "a", "title": "t", "placeholder": "p", "tabindex": 1, "hidden": true})}
-	new := []VNode{El("input", Props{"class": "b", "title": "t", "tabindex": int64(1), "aria-label": "x", "step": 0.5})}
+	old := []VNode{El("input", Props{Class("a"), Title("t"), Placeholder("p"), TabIndex(1), Hidden(true)})}
+	new := []VNode{El("input", Props{Class("b"), Title("t"), TabIndex(int64(1)), AriaLabel("x"), Step(0.5)})}
 	want := map[string]any{"class": "b", "placeholder": nil, "hidden": nil, "aria-label": "x", "step": "0.5"}
 	if got := attrPatches(t, Diff(old, new)); !reflect.DeepEqual(got, want) {
 		t.Fatalf("attribute patches = %v, want %v", got, want)
@@ -91,20 +91,20 @@ func TestDiffDomProperties(t *testing.T) {
 	}{
 		{
 			"changed and unmanaged",
-			El("input", Props{"disabled": true, "checked": false, "value": "a", "title": false}),
-			El("input", Props{"disabled": false, "checked": true, "title": "t"}),
+			El("input", Props{Disabled(true), Checked(false), Value("a"), Property{name: "title", value: false}}),
+			El("input", Props{Disabled(false), Checked(true), Title("t")}),
 			map[string]any{"disabled": false, "checked": true, "title": "t", "value": nil},
 		},
 		{
 			"absent equals false",
-			El("input", Props{"disabled": false, "checked": false, "title": false}),
+			El("input", Props{Disabled(false), Checked(false), Property{name: "title", value: false}}),
 			El("input", nil),
 			nil,
 		},
 		{
 			"number formatted like a string",
-			El("input", Props{"value": 1.5, "tabindex": 2}),
-			El("input", Props{"value": "1.5", "tabindex": int64(2), "class": "c"}),
+			El("input", Props{Value(1.5), TabIndex(2)}),
+			El("input", Props{Value("1.5"), TabIndex(int64(2)), Class("c")}),
 			map[string]any{"class": "c"},
 		},
 	}
@@ -134,8 +134,8 @@ func attrPatches(t *testing.T, patches []Patch) map[string]any {
 }
 
 func TestDiffAppliesValueAfterChildren(t *testing.T) {
-	old := []VNode{El("select", Props{"value": "a"}, el("option"), el("option"))}
-	new := []VNode{El("select", Props{"value": "b"}, el("option"), el("option"), el("option"))}
+	old := []VNode{El("select", Props{Value("a")}, el("option"), el("option"))}
+	new := []VNode{El("select", Props{Value("b")}, el("option"), el("option"), el("option"))}
 	want := []Patch{
 		{Kind: patchAppend, Path: []int{0}, Node: el("option")},
 		{Kind: patchAttr, Path: []int{0}, Name: "value", Value: "b"},
@@ -152,17 +152,17 @@ func TestDiffHandlers(t *testing.T) {
 	}{
 		{
 			"changed",
-			El("button", Props{"onclick": handler("old"), "title": "t"}),
-			El("button", Props{"onclick": handler("new"), "onkeydown": handler0("keys"), "title": "t"}),
+			El("button", Props{OnClick(handler("old")), Title("t")}),
+			El("button", Props{OnClick(handler("new")), OnKeyDown(handler0("keys")), Title("t")}),
 		},
 		{
 			"added",
 			el("button"),
-			El("button", Props{"onclick": handler("new")}),
+			El("button", Props{OnClick(handler("new"))}),
 		},
 		{
 			"removed",
-			El("button", Props{"onclick": handler("old")}),
+			El("button", Props{OnClick(handler("old"))}),
 			el("button"),
 		},
 	}
@@ -190,7 +190,8 @@ func materialize(v VNode) *domNode {
 		return n
 	}
 	n.attrs = map[string]any{}
-	for key, val := range v.props {
+	for _, prop := range v.props {
+		key, val := prop.name, prop.value
 		if isEventProp(key) {
 			n.addHandler(key, val)
 		} else if val = domValue(key, true, val); !isEmpty(val) {
@@ -236,7 +237,8 @@ func applyToModel(root []*domNode, patches []Patch) []*domNode {
 		case patchBind:
 			n := page.at(p.Path)
 			n.handlers = nil
-			for key, val := range p.Node.props {
+			for _, prop := range p.Node.props {
+				key, val := prop.name, prop.value
 				if isEventProp(key) {
 					n.addHandler(key, val)
 				}
@@ -328,9 +330,9 @@ func checkPatches(t *testing.T, label string, from, to []VNode) {
 }
 
 func TestPatchesRebuildTree(t *testing.T) {
-	btn := El("button", Props{"onclick": handler("go"), "disabled": false}, Text("Go"))
-	form := El("form", Props{"onsubmit": handler("submit")},
-		El("input", Props{"value": "name", "oninput": handler("type")}),
+	btn := El("button", Props{OnClick(handler("go")), Disabled(false)}, Text("Go"))
+	form := El("form", Props{OnSubmit(handler("submit"))},
+		El("input", Props{Value("name"), OnInput(handler("type"))}),
 		btn,
 	)
 	cases := []struct {
@@ -349,11 +351,11 @@ func TestPatchesRebuildTree(t *testing.T) {
 		{"remove from the middle", []VNode{el("i"), el("b"), el("u")}, []VNode{el("i"), el("u")}},
 		{"fragments", []VNode{Fragment(Text("a"), Fragment(Text("b"))), When(false, Text("c"))},
 			[]VNode{Fragment(When(true, Text("a")), Text("B"))}},
-		{"props and handlers", []VNode{btn}, []VNode{El("button", Props{"onclick": handler("stop"), "disabled": true}, Text("Stop"))}},
+		{"props and handlers", []VNode{btn}, []VNode{El("button", Props{OnClick(handler("stop")), Disabled(true)}, Text("Stop"))}},
 		{"handlers without attributes", []VNode{el("button", Text("Go"))}, []VNode{btn}},
 		{"shared node", []VNode{btn, btn}, []VNode{btn}},
-		{"select value", []VNode{El("select", Props{"value": "1"}, el("option"), el("option"))},
-			[]VNode{El("select", Props{"value": "2"}, el("option"), el("option"), el("option"))}},
+		{"select value", []VNode{El("select", Props{Value("1")}, el("option"), el("option"))},
+			[]VNode{El("select", Props{Value("2")}, el("option"), el("option"), el("option"))}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -366,7 +368,7 @@ func TestPatchesRebuildTree(t *testing.T) {
 
 func TestDiffUnchangedTreeOnlyRebindsHandlers(t *testing.T) {
 	tree := []VNode{
-		El("div", Props{"class": "c"}, Text("a"), El("button", Props{"onclick": handler("go")}, Text("Go"))),
+		El("div", Props{Class("c")}, Text("a"), El("button", Props{OnClick(handler("go"))}, Text("Go"))),
 		Text("b"),
 	}
 	want := []Patch{{Kind: patchBind, Path: []int{0, 1}, Node: tree[0].kids[1]}}
@@ -406,28 +408,28 @@ func (g *treeGen) chance(n int) bool {
 func (g *treeGen) props() Props {
 	props := Props{}
 	if g.chance(2) {
-		props["class"] = g.pick(genTexts)
+		props = append(props, Property{name: "class", value: g.pick(genTexts)})
 	}
 	if g.chance(2) {
-		props["title"] = g.chance(4)
+		props = append(props, Property{name: "title", value: g.chance(4)})
 	}
 	if g.chance(3) {
-		props["tabindex"] = genValues[g.r.IntN(len(genValues))]
+		props = append(props, Property{name: "tabindex", value: genValues[g.r.IntN(len(genValues))]})
 	}
 	if g.chance(3) {
-		props["value"] = genValues[g.r.IntN(len(genValues))]
+		props = append(props, Property{name: "value", value: genValues[g.r.IntN(len(genValues))]})
 	}
 	if g.chance(3) {
-		props["checked"] = g.chance(2)
+		props = append(props, Property{name: "checked", value: g.chance(2)})
 	}
 	if g.chance(3) {
-		props["disabled"] = g.chance(2)
+		props = append(props, Property{name: "disabled", value: g.chance(2)})
 	}
 	if g.chance(3) {
-		props["onclick"] = handler(g.pick(genNames))
+		props = append(props, Property{name: "onclick", value: handler(g.pick(genNames))})
 	}
 	if g.chance(4) {
-		props["oninput"] = handler0(g.pick(genNames))
+		props = append(props, Property{name: "oninput", value: handler0(g.pick(genNames))})
 	}
 	return props
 }
@@ -511,7 +513,8 @@ func dump(n VNode) string {
 		return "fragment" + dumpAll(n.kids)
 	}
 	props := make([]string, 0, len(n.props))
-	for key, val := range n.props {
+	for _, prop := range n.props {
+		key, val := prop.name, prop.value
 		if isEventProp(key) {
 			props = append(props, key)
 			continue

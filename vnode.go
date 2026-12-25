@@ -7,29 +7,6 @@ import (
 	"strings"
 )
 
-// Props holds the attributes, DOM properties and event handlers of an element.
-//
-// There are three kinds of entries:
-//
-//   - Attributes, such as "class", "id", "style", "href", "title",
-//     "placeholder", "type", "aria-label" or "data-id", take a string, bool,
-//     int, int64 or float64. A string is used as is, numbers are formatted
-//     with strconv, true sets the attribute to "" and false removes it.
-//     An absent key and false leave the same DOM state.
-//   - DOM properties: "value" takes a string or a number and "checked" and
-//     "disabled" take a bool. They are assigned to the properties of the
-//     element instead of being set as attributes. An absent "checked" or
-//     "disabled" counts as false, so dropping the key sets the property to
-//     false. "value" is assigned only when it differs from the element's
-//     current value, so that typing into an input is not undone. An absent
-//     "value" leaves the property alone, and a property that Props never
-//     named is never touched.
-//   - Event handlers: "onclick", "oninput", "onchange", "onsubmit",
-//     "onkeydown" and "onkeyup" take a func(Event) or a func().
-//
-// El panics if a key or value breaks these rules.
-type Props map[string]any
-
 // Event describes a DOM event delivered to a handler in Props.
 type Event struct {
 	Type           string // "click", "input", "change", "submit", "keydown" or "keyup"
@@ -52,8 +29,9 @@ const (
 	kindFragment                  // a list of nodes with no element of their own
 )
 
-// VNode is one node of a rendered tree. Build trees with El, Text, Fragment,
-// When and Map; the zero VNode renders nothing. A VNode is an immutable
+// VNode is one node of a rendered tree. Build trees with typed constructors
+// such as Div and Button, plus Text, Fragment, When and Map; the zero VNode
+// renders nothing. A VNode is an immutable
 // value and may be used in more than one place.
 type VNode struct {
 	kind      vnodeKind
@@ -65,6 +43,8 @@ type VNode struct {
 
 // El returns an element with a tag, props and children. Fragments among the
 // children are replaced by their own children and empty nodes are dropped.
+// Static HTML should use typed constructors such as Div and Button; El is
+// intended for dynamic or uncommon tags.
 //
 // El panics if tag is empty, if a property key starts with "on" but is not
 // one of the supported event names, or if a value has a type Props does not
@@ -112,7 +92,8 @@ func Map[T any](items []T, fn func(T) VNode) VNode {
 
 // checkProps validates props and reports whether it holds an event handler.
 func checkProps(props Props) (hasEvents bool) {
-	for key, value := range props {
+	for i, prop := range props {
+		key, value := prop.name, prop.value
 		switch {
 		case strings.HasPrefix(key, "on"):
 			hasEvents = true
@@ -142,6 +123,11 @@ func checkProps(props Props) (hasEvents bool) {
 			case string, bool, int, int64, float64:
 			default:
 				panic(badProp(key, "string, bool, int, int64 or float64", value))
+			}
+		}
+		for j := 0; j < i; j++ {
+			if props[j].name == key {
+				panic("gust: El: duplicate property " + strconv.Quote(key))
 			}
 		}
 	}

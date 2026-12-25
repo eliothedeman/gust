@@ -110,10 +110,11 @@ func dispatch(ev js.Value) {
 		if gid.Type() != js.TypeNumber {
 			continue
 		}
-		handler, ok := handlers[gid.Int()].props[key]
+		prop, ok := handlers[gid.Int()].props.get(key)
 		if !ok {
 			continue
 		}
+		handler := prop.value
 		e := Event{
 			Type:           name,
 			Value:          textProp(target, "value"),
@@ -214,7 +215,8 @@ func build(v VNode) js.Value {
 		return doc.Call("createTextNode", v.str)
 	}
 	el := doc.Call("createElement", v.str)
-	for key, val := range v.props {
+	for _, prop := range v.props {
+		key, val := prop.name, prop.value
 		if key == "value" || isEventProp(key) {
 			continue
 		}
@@ -227,8 +229,8 @@ func build(v VNode) js.Value {
 		el.Call("appendChild", build(v.kids[i]))
 	}
 	// Last, so that the value of a select applies to its options.
-	if val, ok := v.props["value"]; ok {
-		applyProp(el, "value", domValue("value", true, val))
+	if prop, ok := v.props.get("value"); ok {
+		applyProp(el, "value", domValue("value", true, prop.value))
 	}
 	return el
 }

@@ -77,7 +77,8 @@ func (d *differ) list(old, new []VNode) {
 func (d *differ) element(o, w VNode) {
 	var value any // the value property, applied after the children
 	var setValue bool
-	for key, val := range w.props {
+	for _, prop := range w.props {
+		key, val := prop.name, prop.value
 		if isEventProp(key) {
 			continue
 		}
@@ -91,11 +92,12 @@ func (d *differ) element(o, w VNode) {
 		}
 		d.emit(Patch{Kind: patchAttr, Name: key, Value: wv})
 	}
-	for key := range o.props {
+	for _, prop := range o.props {
+		key := prop.name
 		if isEventProp(key) {
 			continue
 		}
-		if _, kept := w.props[key]; kept {
+		if _, kept := w.props.get(key); kept {
 			continue
 		}
 		wv := domValue(key, false, nil)
@@ -129,8 +131,8 @@ func (d *differ) emit(p Patch) {
 }
 
 func propValue(props Props, key string) any {
-	val, ok := props[key]
-	return domValue(key, ok, val)
+	prop, ok := props.get(key)
+	return domValue(key, ok, prop.value)
 }
 
 // domValue is what the DOM runtime applies for key. had tells whether the
