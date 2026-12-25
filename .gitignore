@@ -1,0 +1,7 @@
+# Output of gust build
+dist/
+# Dev server artifacts of gust dev
+.gust/
+# Binaries produced by go build
+/gust
+/website

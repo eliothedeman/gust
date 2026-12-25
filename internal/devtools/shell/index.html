@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="A Gust app: reactive Go, all the way to the browser.">
+  <meta name="theme-color" content="#f5f2e9">
+{{if .Favicon}}  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+{{end}}{{if .StyleCSS}}  <link rel="stylesheet" href="style.css">
+{{end}}</head>
+<body>
+  <div id="{{.Mount}}" class="gust-root" data-gust-root>
+    <div class="boot-screen" role="status">
+      <span class="boot-wind" aria-hidden="true"><span></span><span></span><span></span></span>
+      <p>Booting…</p>
+    </div>
+  </div>
+  <noscript>
+    <style>.gust-root { display: none; }</style>
+    <div class="noscript">
+      <h1>This app needs JavaScript and WebAssembly</h1>
+      <p>Gust renders Go in the browser. Enable JavaScript, then reload the page.</p>
+    </div>
+  </noscript>
+  <script src="wasm_exec.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>
