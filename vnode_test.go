@@ -73,10 +73,10 @@ func TestMapKeepsOrder(t *testing.T) {
 
 func TestElAcceptsEveryPropKind(t *testing.T) {
 	El("input", Props{
-		"class": "x", "id": "i", "style": "color: red", "type": "checkbox",
-		"aria-label": "y", "data-n": 1, "title": int64(2), "placeholder": 0.5,
-		"disabled": true, "checked": false, "value": "v",
-		"onclick": func(Event) {}, "oninput": func() {},
+		Class("x"), ID("i"), Style("color: red"), Type("checkbox"),
+		AriaLabel("y"), Attr("data-n", 1), Attr("title", int64(2)), Attr("placeholder", 0.5),
+		Disabled(true), Checked(false), Value("v"),
+		OnClick(func(Event) {}), OnInput(func() {}),
 	})
 }
 
@@ -86,17 +86,18 @@ func TestElPanicsOnBadInput(t *testing.T) {
 		props Props
 		want  string
 	}{
-		{"unknown event", Props{"onmouseover": func() {}}, `unsupported event property "onmouseover"`},
-		{"on alone", Props{"on": func() {}}, `unsupported event property "on"`},
-		{"handler is a string", Props{"onclick": "alert(1)"}, `property "onclick" needs func(Event) or func(), got string`},
-		{"handler is nil", Props{"onclick": nil}, `property "onclick" needs func(Event) or func(), got <nil>`},
-		{"handler has the wrong signature", Props{"onclick": func(int) {}}, `property "onclick" needs func(Event) or func(), got func(int)`},
-		{"empty name", Props{"": "x"}, "property name must not be empty"},
-		{"value is a bool", Props{"value": true}, `property "value" needs a string or a number, got bool`},
-		{"checked is a string", Props{"checked": "on"}, `property "checked" needs bool, got string`},
-		{"disabled is a number", Props{"disabled": 1}, `property "disabled" needs bool, got int`},
-		{"attribute is nil", Props{"title": nil}, `property "title" needs string, bool, int, int64 or float64, got <nil>`},
-		{"attribute is a float32", Props{"step": float32(1)}, `property "step" needs string, bool, int, int64 or float64, got float32`},
+		{"unknown event", Props{Property{name: "onmouseover", value: func() {}}}, `unsupported event property "onmouseover"`},
+		{"on alone", Props{Property{name: "on", value: func() {}}}, `unsupported event property "on"`},
+		{"handler is a string", Props{Property{name: "onclick", value: "alert(1)"}}, `property "onclick" needs func(Event) or func(), got string`},
+		{"handler is nil", Props{Property{name: "onclick", value: nil}}, `property "onclick" needs func(Event) or func(), got <nil>`},
+		{"handler has the wrong signature", Props{Property{name: "onclick", value: func(int) {}}}, `property "onclick" needs func(Event) or func(), got func(int)`},
+		{"empty name", Props{Attr("", "x")}, "property name must not be empty"},
+		{"value is a bool", Props{Attr("value", true)}, `property "value" needs a string or a number, got bool`},
+		{"checked is a string", Props{Attr("checked", "on")}, `property "checked" needs bool, got string`},
+		{"disabled is a number", Props{Attr("disabled", 1)}, `property "disabled" needs bool, got int`},
+		{"attribute is nil", Props{Property{name: "title", value: nil}}, `property "title" needs string, bool, int, int64 or float64, got <nil>`},
+		{"attribute is a float32", Props{Property{name: "step", value: float32(1)}}, `property "step" needs string, bool, int, int64 or float64, got float32`},
+		{"duplicate name", Props{Class("a"), Class("b")}, `duplicate property "class"`},
 	}
 	for _, c := range cases {
 		got := recoverText(func() { El("input", c.props) })

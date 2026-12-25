@@ -13,8 +13,10 @@ no third-party imports. The CLI is built on
 
 - **Signals.** A `Signal[T]` holds state. Setting one schedules a single
   render on the next animation frame, however many signals change before it.
-- **Trees.** `El`, `Text`, `Fragment`, `When` and `Map` build immutable trees
-  of `VNode` values from plain Go code.
+- **Trees.** Typed element and property constructors such as `Div`, `Button`,
+  and `Class`, plus `Text`, `Fragment`, `When` and `Map`, build immutable trees
+  of `VNode` values from plain Go code. `El` remains available for dynamic or
+  uncommon tags.
 - **Diffing.** Each render compares the new tree with the previous one and
   applies only the differences to the DOM.
 - **Events.** Six event types are handled by one listener per type on the
@@ -128,8 +130,8 @@ var count = gust.NewSignal(0)
 
 func main() {
 	gust.Run("#app", func() gust.VNode {
-		return gust.El("div", nil,
-			gust.El("button", gust.Props{"onclick": func() { count.Set(count.Get() + 1) }},
+		return gust.Div(nil,
+			gust.Button(gust.Props{gust.OnClick(func() { count.Set(count.Get() + 1) })},
 				gust.Text("+1"),
 			),
 			gust.Text(strconv.Itoa(count.Get())),
@@ -153,14 +155,78 @@ go run ./cmd/gust dev -dir ../hello
 If the app lives in a module that is also built natively, add an empty
 `main` for other platforms as `examples/website/stub_native.go` does.
 
+Static HTML uses typed constructors such as `Div`, `Button`, and `Input`.
+They accept the same `Props` and children as `El`; use `El(tag, ...)` for
+dynamic or uncommon tags.
+
+## Elm architecture
+
+For applications that prefer a single state transition function, `Program`
+adds the Elm architecture without replacing signals or the VNode renderer:
+
+```go
+type Model struct{ Count int }
+type Msg int
+const increment Msg = iota
+
+gust.RunProgram("#app", gust.Program[Model, Msg]{
+	Init: func() (Model, gust.Cmd[Msg]) { return Model{}, nil },
+	Update: func(model Model, msg Msg) (Model, gust.Cmd[Msg]) {
+		if msg == increment { model.Count++ }
+		return model, nil // nil means no effect
+	},
+	View: func(model Model, send gust.Dispatch[Msg]) gust.VNode {
+		return gust.Button(gust.Props{
+			gust.OnClick(func() { send(increment) }),
+		}, gust.Text(strconv.Itoa(model.Count)))
+	},
+})
+```
+
+`Init` returns the initial model and an optional `Cmd`. `Update` returns the
+next model and an optional command; `View` receives the model and a `Dispatch`
+for typed messages. Commands run with a context and may send asynchronous
+results. `Batch` combines commands. `Subscriptions` returns keyed, long-lived
+effects: unchanged keys stay connected, removed keys are canceled, and new
+keys are started. `HTTP` provides buffered request/response commands and
+`SSE` provides a reconnecting `text/event-stream` subscription with event,
+status, and error callbacks. Both honor cancellation.
+
+### Five ELM examples
+
+The examples increase in complexity and are ordinary packages in this module:
+
+| Example | What it demonstrates | Backend command (separate terminal) |
+| --- | --- | --- |
+| `examples/elm-counter` | Model, typed messages, pure update, step validation | None |
+| `examples/elm-todos` | Controlled forms, immutable lists, IDs, filters | None |
+| `examples/elm-http` | GET/POST commands, JSON, loading and error states | `go run ./examples/elm-http/server` (port 8081) |
+| `examples/elm-sse` | Keyed SSE subscription, named events, heartbeats, reconnect status | `go run ./examples/elm-sse/server` (port 8082) |
+| `examples/elm-chat` | HTTP history + POST + live SSE, ID deduplication and ordering | `go run ./examples/elm-chat/server` (port 8083) |
+
+Run a frontend from the repository root, for example:
+
+```sh
+go run ./cmd/gust dev -dir examples/elm-chat
+```
+
+The networked examples use `127.0.0.1` ports 8081–8083 and enable CORS on
+their backends. Start the matching backend before opening the frontend. The
+SSE servers intentionally have no write timeout; a static `gust build` still
+needs a separately hosted backend.
+
 ## Project layout
 
 ```text
 gust/
 ├── signal.go, vnode.go, diff.go, render_js.go, doc.go   the framework
+├── html.go             typed constructors for static HTML elements
+├── elm.go, elm_js.go   the Elm runtime and browser adapter
+├── http.go, sse.go     HTTP commands and SSE subscriptions
 ├── cmd/gust/         the dev server and build commands
 ├── internal/devtools what the commands are made of, with tests
-└── examples/website  the demo site
+├── examples/website  the original signal-based demo site
+└── examples/elm-*    five ELM examples, including three backends
 ```
 
 An app directory looks like this:
@@ -184,7 +250,8 @@ count.Get()                             // 0
 count.Set(1)                            // schedules a render
 count.Update(func(n int) int { return n + 1 })
 
-gust.El("button", gust.Props{"class": "btn"}, gust.Text("Go"))
+gust.Button(gust.Props{gust.Class("btn")}, gust.Text("Go"))
+gust.El(tag, props, children...)          // dynamic or uncommon tags
 gust.Text("hello")
 gust.Fragment(node, node)                // groups nodes without an element
 gust.When(ok, node)                      // node, or nothing
@@ -192,16 +259,27 @@ gust.Map(items, func(item Item) gust.VNode { return row(item) })
 
 gust.Run("#app", view)                   // mounts into <div id="app"> and blocks
 gust.Mount("#app", view)                 // the same, returning after the first render
+gust.RunProgram("#app", program)          // Elm Model/Msg/Update/View; blocks
+gust.MountProgram("#app", program)        // the Elm version, returning after render
+gust.HTTP[Msg](request, decode, onError) // one asynchronous HTTP command
+gust.SSE[Msg](key, url, handlers)        // one keyed, reconnecting event stream
 ```
 
-`gust.Props` accepts three kinds of entries:
+`gust.Props` is a collection of typed `Property` values, built with
+constructors rather than string-keyed map entries:
 
-- Attributes such as `class`, `href` or `aria-label`, with a string, bool or
-  number value.
-- The DOM properties `value`, `checked` and `disabled`.
-- Handlers for `onclick`, `oninput`, `onchange`, `onsubmit`, `onkeydown` and
-  `onkeyup`, taking `func(gust.Event)` or `func()`. An `Event` carries the
-  `Type`, the target's `Value`, `Checked` and `Key`, and `PreventDefault`.
+- Common attributes use constructors such as `Class("btn")`, `Href("/docs")`,
+  and `AriaLabel("Close")`. `Attr("data-id", 7)` handles custom ARIA and data
+  names; attribute values accept strings, bools, ints, int64s, and float64s.
+- `Value("text")`, `Checked(true)`, and `Disabled(false)` construct controlled
+  DOM properties. Presence is explicit: `Value("")` is not the same as an
+  omitted `Value`.
+- `OnClick`, `OnInput`, `OnChange`, `OnSubmit`, `OnKeyDown`, and `OnKeyUp`
+  accept either `func()` or `func(gust.Event)`. An `Event` carries the `Type`,
+  the target's `Value`, `Checked` and `Key`, and `PreventDefault`.
+
+For example: `gust.Props{gust.Class("btn"), gust.OnClick(func() { save() })}`.
+Nil and empty `Props` manage no properties. Duplicate property names panic.
 
 Keep these rules in mind:
 
@@ -210,8 +288,8 @@ Keep these rules in mind:
 - Never set a signal during a render.
 - A form's `onsubmit` handler must call `PreventDefault` to stop the browser
   from loading the form's action.
-- `El` panics on an event key it does not support, or on a value of a type
-  `Props` does not accept.
+- `El` and the typed constructors panic on an event key they do not support,
+  or on a value of a type `Props` does not accept.
 
 ## Limitations in v0
 
@@ -221,8 +299,10 @@ Keep these rules in mind:
 - Only the six event types above are handled.
 - Elements are created with `createElement`, which does not support SVG.
 - A panic in a render function or an event handler is not recovered.
-- `Run` and `Mount` need a `GOOS=js GOARCH=wasm` build. Elsewhere `Signal.Set`
-  does nothing.
+- `Run`, `Mount`, `RunProgram` and `MountProgram` need a `GOOS=js GOARCH=wasm`
+  build. Elsewhere `Signal.Set` does nothing.
+- SSE uses Go's streaming HTTP transport. Backends on another origin must
+  allow CORS, and streaming servers must not apply a write timeout.
 
 ## Tests and checks
 

@@ -2,7 +2,8 @@
 // browser as WebAssembly (build with GOOS=js GOARCH=wasm).
 //
 // A component is a plain function returning a tree of [VNode] values built
-// with [El], [Text], [Fragment], [When] and [Map]. [Run] mounts such a
+// with typed constructors such as [Div] and [Button], plus [Text], [Fragment],
+// [When] and [Map]. [Run] mounts such a
 // function into an element of the page and blocks. Whenever a [Signal] is
 // set the root is rendered again; the new tree is compared with the previous
 // one and only the differences are applied to the DOM.
@@ -19,14 +20,36 @@
 //
 //	func main() {
 //		gust.Run("#app", func() gust.VNode {
-//			return gust.El("div", nil,
-//				gust.El("button", gust.Props{"onclick": func() { count.Set(count.Get() + 1) }},
+//			return gust.Div(nil,
+//				gust.Button(gust.Props{gust.OnClick(func() { count.Set(count.Get() + 1) })},
 //					gust.Text("+1"),
 //				),
 //				gust.Text(strconv.Itoa(count.Get())),
 //			)
 //		})
 //	}
+//
+// # Elements
+//
+// Static HTML uses typed element constructors such as [Div], [Button] and
+// [Input]. Props uses typed property constructors such as [Class], [Value]
+// and [OnClick]; [Attr] supports custom ARIA and data attributes. Use [El] for
+// dynamic or uncommon tag names.
+//
+// # Elm architecture
+//
+// [Program] provides an alternative to direct signal writes: a single Model,
+// a closed Msg type, a pure Update transition, and a View that dispatches
+// messages. [RunProgram] and [MountProgram] mount that program using the same
+// VNode differ as [Run] and [Mount].
+//
+// Init and Update return an optional [Cmd]. Commands run asynchronously with
+// a context and report results through [Dispatch]. [Batch] combines commands.
+// The optional Subscriptions function returns keyed [Subscription] values;
+// the runtime starts new keys, preserves unchanged keys, and cancels removed
+// keys. [HTTP] implements request/response commands and [SSE] implements a
+// reconnecting server-sent event subscription. Effects must honor context
+// cancellation, and models should be treated as immutable values.
 //
 // # State
 //
@@ -74,6 +97,8 @@
 //   - The six event types listed by [Props] are the only ones handled.
 //   - Elements are created with createElement, which does not support SVG
 //     or MathML.
-//   - [Mount] and [Run] exist only in js/wasm builds. [Signal.Set] is a
-//     harmless no-op elsewhere.
+//   - [Mount], [Run], [MountProgram] and [RunProgram] exist only in js/wasm
+//     builds. [Signal.Set] is a harmless no-op elsewhere.
+//   - SSE requires a streaming HTTP transport and a backend that permits the
+//     page's origin; long-lived streams must not have a server write timeout.
 package gust

@@ -52,11 +52,11 @@ func main() {
 // view is the whole page.
 func (s *site) view() gust.VNode {
 	return gust.Fragment(
-		gust.El("a", gust.Props{"class": "skip-link", "href": "#main"},
+		gust.A(gust.Props{gust.Class("skip-link"), gust.Href("#main")},
 			gust.Text("Skip to content"),
 		),
 		s.header(),
-		gust.El("main", gust.Props{"id": "main"},
+		gust.Main(gust.Props{gust.ID("main")},
 			s.hero(),
 			s.features(),
 			s.demos(),
@@ -68,18 +68,18 @@ func (s *site) view() gust.VNode {
 }
 
 func (s *site) header() gust.VNode {
-	return gust.El("header", gust.Props{"class": "site-header", "id": "top"},
-		gust.El("div", gust.Props{"class": "wrap header-inner"},
-			gust.El("a", gust.Props{"class": "brand", "href": "#top", "aria-label": "Gust, back to top"},
+	return gust.Header(gust.Props{gust.Class("site-header"), gust.ID("top")},
+		gust.Div(gust.Props{gust.Class("wrap header-inner")},
+			gust.A(gust.Props{gust.Class("brand"), gust.Href("#top"), gust.AriaLabel("Gust, back to top")},
 				windMark("wind-mark"),
-				gust.El("span", gust.Props{"class": "brand-name"}, gust.Text("gust")),
-				gust.El("span", gust.Props{"class": "brand-tag"}, gust.Text("go → wasm")),
+				gust.Span(gust.Props{gust.Class("brand-name")}, gust.Text("gust")),
+				gust.Span(gust.Props{gust.Class("brand-tag")}, gust.Text("go → wasm")),
 			),
-			gust.El("nav", gust.Props{"class": "site-nav", "aria-label": "Primary"},
+			gust.Nav(gust.Props{gust.Class("site-nav"), gust.AriaLabel("Primary")},
 				navLink("#demos", "Demos"),
 				navLink("#dev-loop", "Dev loop"),
 				navLink("#api", "Source / API"),
-				gust.El("a", gust.Props{"class": "nav-cta", "href": "#demos"},
+				gust.A(gust.Props{gust.Class("nav-cta"), gust.Href("#demos")},
 					gust.Text("Run the demos"),
 				),
 			),
@@ -88,34 +88,34 @@ func (s *site) header() gust.VNode {
 }
 
 func (s *site) hero() gust.VNode {
-	return gust.El("section", gust.Props{"class": "hero", "aria-labelledby": "hero-title"},
-		gust.El("div", gust.Props{"class": "wrap hero-grid"},
-			gust.El("div", gust.Props{"class": "hero-copy"},
-				gust.El("p", gust.Props{"class": "eyebrow"},
+	return gust.Section(gust.Props{gust.Class("hero"), gust.AriaLabelledBy("hero-title")},
+		gust.Div(gust.Props{gust.Class("wrap hero-grid")},
+			gust.Div(gust.Props{gust.Class("hero-copy")},
+				gust.P(gust.Props{gust.Class("eyebrow")},
 					gust.Text("Go → WebAssembly, minus the ceremony"),
 				),
-				gust.El("h1", gust.Props{"id": "hero-title"},
+				gust.H1(gust.Props{gust.ID("hero-title")},
 					gust.Text("Go all the way to the "),
-					gust.El("em", nil, gust.Text("browser")),
+					gust.Em(nil, gust.Text("browser")),
 					gust.Text("."),
 				),
-				gust.El("p", gust.Props{"class": "lede"},
+				gust.P(gust.Props{gust.Class("lede")},
 					gust.Text("Gust is a tiny reactive UI framework written in plain Go. "+
 						"Describe the page as a function, hold state in typed signals, and ship "+
 						"one WebAssembly module. No npm, no bundler, no JavaScript build chain."),
 				),
-				gust.El("div", gust.Props{"class": "hero-actions"},
-					gust.El("a", gust.Props{"class": "btn btn--primary", "href": "#demos"},
+				gust.Div(gust.Props{gust.Class("hero-actions")},
+					gust.A(gust.Props{gust.Class("btn btn--primary"), gust.Href("#demos")},
 						gust.Text("Try the live demos"),
 					),
-					gust.El("a", gust.Props{"class": "btn btn--ghost", "href": "#dev-loop"},
+					gust.A(gust.Props{gust.Class("btn btn--ghost"), gust.Href("#dev-loop")},
 						gust.Text("See the dev loop"),
 					),
 				),
-				gust.El("ul", gust.Props{"class": "hero-facts"},
-					gust.El("li", nil, gust.Text("stdlib-only core")),
-					gust.El("li", nil, gust.Text("no npm, no bundler")),
-					gust.El("li", nil, gust.Text("one WebAssembly module")),
+				gust.Ul(gust.Props{gust.Class("hero-facts")},
+					gust.Li(nil, gust.Text("stdlib-only core")),
+					gust.Li(nil, gust.Text("no npm, no bundler")),
+					gust.Li(nil, gust.Text("one WebAssembly module")),
 				),
 			),
 			heroCode(),
@@ -138,10 +138,10 @@ func heroCode() gust.VNode {
 		codeLine(kw("func"), gust.Text(" "), fn("main"), gust.Text("() {")),
 		codeLine(gust.Text("    "), pkg("gust"), gust.Text("."), fn("Run"), gust.Text(`("#app", `), kw("func"), gust.Text("() "), pkg("gust"), gust.Text("."), typ("VNode"), gust.Text(" {")),
 		codeLine(gust.Text("        "), kw("return"), gust.Text(" "), pkg("gust"), gust.Text("."), fn("Fragment"), gust.Text("(")),
-		codeLine(gust.Text("            "), pkg("gust"), gust.Text("."), fn("El"), gust.Text("("), tok("tok-str", `"button"`), gust.Text(", "), pkg("gust"), gust.Text("."), typ("Props"), gust.Text("{")),
-		codeLine(gust.Text("                "), tok("tok-str", `"onclick"`), gust.Text(": "), kw("func"), gust.Text("() {")),
+		codeLine(gust.Text("            "), pkg("gust"), gust.Text("."), fn("Button"), gust.Text("("), pkg("gust"), gust.Text("."), typ("Props"), gust.Text("{")),
+		codeLine(gust.Text("                "), pkg("gust"), gust.Text("."), fn("OnClick"), gust.Text("("), kw("func"), gust.Text("() {")),
 		codeLine(gust.Text("                    "), gust.Text("count."), fn("Update"), gust.Text("("), kw("func"), gust.Text("(n "), typ("int"), gust.Text(") "), typ("int"), gust.Text(" { "), kw("return"), gust.Text(" n + "), num("1"), gust.Text(" })")),
-		codeLine(gust.Text("                "), gust.Text("},")),
+		codeLine(gust.Text("                "), gust.Text("}),")),
 		codeLine(gust.Text("            "), gust.Text("}, "), pkg("gust"), gust.Text("."), fn("Text"), gust.Text("("), tok("tok-str", `"+1"`), gust.Text(")),")),
 		codeLine(gust.Text("            "), pkg("gust"), gust.Text("."), fn("Text"), gust.Text("(strconv."), fn("Itoa"), gust.Text("(count."), fn("Get"), gust.Text("())),")),
 		codeLine(gust.Text("        )")),
@@ -151,11 +151,11 @@ func heroCode() gust.VNode {
 }
 
 func (s *site) features() gust.VNode {
-	return gust.El("section", gust.Props{"class": "features", "aria-labelledby": "features-title"},
-		gust.El("div", gust.Props{"class": "wrap"},
+	return gust.Section(gust.Props{gust.Class("features"), gust.AriaLabelledBy("features-title")},
+		gust.Div(gust.Props{gust.Class("wrap")},
 			sectionHead("Why it feels light", "features-title", "A framework you can hold in your head.",
 				"Small enough to read in an afternoon, typed enough to lean on, and quiet enough to stay out of the way."),
-			gust.El("div", gust.Props{"class": "feature-grid"},
+			gust.Div(gust.Props{gust.Class("feature-grid")},
 				feature("01", "Plain Go components", "A component is a function returning a VNode. No template language, no lifecycle maze: just Go values you can compose, wrap and test."),
 				feature("02", "Generic signals", "NewSignal[T] holds state. Get reads it, Set schedules exactly one animation frame, and the mounted root renders again from the top."),
 				feature("03", "Built for wasm", "Run mounts a single root. The runtime diffs the fresh tree against the old one and patches only the nodes that changed."),
@@ -166,15 +166,15 @@ func (s *site) features() gust.VNode {
 }
 
 func (s *site) demos() gust.VNode {
-	return gust.El("section", gust.Props{"class": "demos", "id": "demos", "aria-labelledby": "demos-title"},
-		gust.El("div", gust.Props{"class": "wrap"},
+	return gust.Section(gust.Props{gust.Class("demos"), gust.ID("demos"), gust.AriaLabelledBy("demos-title")},
+		gust.Div(gust.Props{gust.Class("wrap")},
 			sectionHead("Live demos", "demos-title", "Every pixel below is Go.",
 				"Click, type, filter. These controls are wired to generics and plain slices; the JavaScript on this page only loads the module."),
-			gust.El("div", gust.Props{"class": "demo-grid"},
+			gust.Div(gust.Props{gust.Class("demo-grid")},
 				s.counterDemo(),
 				s.todoDemo(),
 			),
-			gust.El("p", gust.Props{"class": "demo-foot"},
+			gust.P(gust.Props{gust.Class("demo-foot")},
 				gust.Text("Both demos share one render pass: signals invalidate the root, the tree is diffed by position, and the DOM follows."),
 			),
 		),
@@ -184,50 +184,50 @@ func (s *site) demos() gust.VNode {
 func (s *site) counterDemo() gust.VNode {
 	n := s.count.Get()
 	step := s.step.Get()
-	return gust.El("article", gust.Props{"class": "demo-card", "id": "counter-demo", "aria-labelledby": "counter-title"},
-		gust.El("div", gust.Props{"class": "demo-head"},
-			gust.El("div", gust.Props{"class": "demo-heading"},
-				gust.El("p", gust.Props{"class": "demo-kicker"}, gust.Text("Signal + event")),
-				gust.El("h3", gust.Props{"id": "counter-title"}, gust.Text("Counter")),
+	return gust.Article(gust.Props{gust.Class("demo-card"), gust.ID("counter-demo"), gust.AriaLabelledBy("counter-title")},
+		gust.Div(gust.Props{gust.Class("demo-head")},
+			gust.Div(gust.Props{gust.Class("demo-heading")},
+				gust.P(gust.Props{gust.Class("demo-kicker")}, gust.Text("Signal + event")),
+				gust.H3(gust.Props{gust.ID("counter-title")}, gust.Text("Counter")),
 			),
 			liveBadge(),
 		),
-		gust.El("div", gust.Props{"class": "counter-readout"},
-			gust.El("span", gust.Props{"class": "counter-value", "id": "counter-value"}, gust.Text(strconv.Itoa(n))),
-			gust.El("span", gust.Props{"class": "counter-unit"}, gust.Text("on the dial")),
+		gust.Div(gust.Props{gust.Class("counter-readout")},
+			gust.Span(gust.Props{gust.Class("counter-value"), gust.ID("counter-value")}, gust.Text(strconv.Itoa(n))),
+			gust.Span(gust.Props{gust.Class("counter-unit")}, gust.Text("on the dial")),
 		),
-		gust.El("p", gust.Props{"class": "counter-status", "id": "counter-status", "aria-live": "polite"}, gust.Text(counterStatus(n))),
-		gust.El("div", gust.Props{"class": "counter-controls"},
-			gust.El("button", gust.Props{
-				"class":      "btn btn--square btn--soft",
-				"id":         "counter-decrement",
-				"type":       "button",
-				"aria-label": "Decrease by " + strconv.Itoa(step),
-				"onclick":    func() { s.count.Update(func(v int) int { return v - s.step.Get() }) },
+		gust.P(gust.Props{gust.Class("counter-status"), gust.ID("counter-status"), gust.AriaLive("polite")}, gust.Text(counterStatus(n))),
+		gust.Div(gust.Props{gust.Class("counter-controls")},
+			gust.Button(gust.Props{
+				gust.Class("btn btn--square btn--soft"),
+				gust.ID("counter-decrement"),
+				gust.Type("button"),
+				gust.AriaLabel("Decrease by " + strconv.Itoa(step)),
+				gust.OnClick(func() { s.count.Update(func(v int) int { return v - s.step.Get() }) }),
 			}, gust.Text("−")),
-			gust.El("button", gust.Props{
-				"class":    "btn btn--reset",
-				"id":       "counter-reset",
-				"type":     "button",
-				"disabled": n == 0,
-				"onclick":  func() { s.count.Set(0) },
+			gust.Button(gust.Props{
+				gust.Class("btn btn--reset"),
+				gust.ID("counter-reset"),
+				gust.Type("button"),
+				gust.Disabled(n == 0),
+				gust.OnClick(func() { s.count.Set(0) }),
 			}, gust.Text("Reset")),
-			gust.El("button", gust.Props{
-				"class":      "btn btn--primary btn--square",
-				"id":         "counter-increment",
-				"type":       "button",
-				"aria-label": "Increase by " + strconv.Itoa(step),
-				"onclick":    func() { s.count.Update(func(v int) int { return v + s.step.Get() }) },
+			gust.Button(gust.Props{
+				gust.Class("btn btn--primary btn--square"),
+				gust.ID("counter-increment"),
+				gust.Type("button"),
+				gust.AriaLabel("Increase by " + strconv.Itoa(step)),
+				gust.OnClick(func() { s.count.Update(func(v int) int { return v + s.step.Get() }) }),
 			}, gust.Text("+")),
 		),
-		gust.El("div", gust.Props{"class": "step-row"},
-			gust.El("span", gust.Props{"class": "step-label", "id": "step-label"}, gust.Text("Step")),
-			gust.El("div", gust.Props{"class": "step-group", "role": "group", "aria-labelledby": "step-label"},
+		gust.Div(gust.Props{gust.Class("step-row")},
+			gust.Span(gust.Props{gust.Class("step-label"), gust.ID("step-label")}, gust.Text("Step")),
+			gust.Div(gust.Props{gust.Class("step-group"), gust.Role("group"), gust.AriaLabelledBy("step-label")},
 				stepButton(s, 1),
 				stepButton(s, 5),
 				stepButton(s, 10),
 			),
-			gust.El("span", gust.Props{"class": "step-hint"}, gust.Text("per click")),
+			gust.Span(gust.Props{gust.Class("step-hint")}, gust.Text("per click")),
 		),
 	)
 }
@@ -238,12 +238,12 @@ func stepButton(s *site, value int) gust.VNode {
 	if active {
 		class += " is-active"
 	}
-	return gust.El("button", gust.Props{
-		"class":        class,
-		"type":         "button",
-		"id":           "counter-step-" + strconv.Itoa(value),
-		"aria-pressed": strconv.FormatBool(active),
-		"onclick":      func() { s.step.Set(value) },
+	return gust.Button(gust.Props{
+		gust.Class(class),
+		gust.Type("button"),
+		gust.ID("counter-step-" + strconv.Itoa(value)),
+		gust.AriaPressed(strconv.FormatBool(active)),
+		gust.OnClick(func() { s.step.Set(value) }),
 	}, gust.Text(strconv.Itoa(value)))
 }
 
@@ -272,52 +272,52 @@ func (s *site) todoDemo() gust.VNode {
 	}
 	done := len(all) - active
 	visible := s.visibleTodos()
-	return gust.El("article", gust.Props{"class": "demo-card demo-card--todo", "id": "todo-demo", "aria-labelledby": "todo-title"},
-		gust.El("div", gust.Props{"class": "demo-head"},
-			gust.El("div", gust.Props{"class": "demo-heading"},
-				gust.El("p", gust.Props{"class": "demo-kicker"}, gust.Text("Map + When + form")),
-				gust.El("h3", gust.Props{"id": "todo-title"}, gust.Text("Todos")),
+	return gust.Article(gust.Props{gust.Class("demo-card demo-card--todo"), gust.ID("todo-demo"), gust.AriaLabelledBy("todo-title")},
+		gust.Div(gust.Props{gust.Class("demo-head")},
+			gust.Div(gust.Props{gust.Class("demo-heading")},
+				gust.P(gust.Props{gust.Class("demo-kicker")}, gust.Text("Map + When + form")),
+				gust.H3(gust.Props{gust.ID("todo-title")}, gust.Text("Todos")),
 			),
 			liveBadge(),
 		),
-		gust.El("form", gust.Props{"class": "todo-form", "id": "todo-form", "onsubmit": s.addTodo},
-			gust.El("label", gust.Props{"class": "sr-only", "for": "todo-input"}, gust.Text("New task")),
-			gust.El("input", gust.Props{
-				"class":        "todo-input",
-				"id":           "todo-input",
-				"type":         "text",
-				"name":         "todo",
-				"placeholder":  "What needs doing?",
-				"autocomplete": "off",
-				"maxlength":    120,
-				"value":        s.draft.Get(),
-				"oninput":      func(e gust.Event) { s.draft.Set(e.Value) },
+		gust.Form(gust.Props{gust.Class("todo-form"), gust.ID("todo-form"), gust.OnSubmit(s.addTodo)},
+			gust.Label(gust.Props{gust.Class("sr-only"), gust.For("todo-input")}, gust.Text("New task")),
+			gust.Input(gust.Props{
+				gust.Class("todo-input"),
+				gust.ID("todo-input"),
+				gust.Type("text"),
+				gust.Name("todo"),
+				gust.Placeholder("What needs doing?"),
+				gust.AutoComplete("off"),
+				gust.MaxLength(120),
+				gust.Value(s.draft.Get()),
+				gust.OnInput(func(e gust.Event) { s.draft.Set(e.Value) }),
 			}),
-			gust.El("button", gust.Props{"class": "btn btn--primary", "id": "todo-add", "type": "submit"},
+			gust.Button(gust.Props{gust.Class("btn btn--primary"), gust.ID("todo-add"), gust.Type("submit")},
 				gust.Text("Add"),
 			),
 		),
-		gust.El("div", gust.Props{"class": "todo-filters", "role": "group", "aria-label": "Filter todos"},
+		gust.Div(gust.Props{gust.Class("todo-filters"), gust.Role("group"), gust.AriaLabel("Filter todos")},
 			s.filterButton("all", "All", len(all)),
 			s.filterButton("active", "Active", active),
 			s.filterButton("done", "Done", done),
 		),
-		gust.El("div", gust.Props{"class": "todo-body"},
+		gust.Div(gust.Props{gust.Class("todo-body")},
 			gust.When(len(visible) == 0, s.emptyState(len(all))),
-			gust.El("ul", gust.Props{"class": "todo-list", "id": "todo-list"},
+			gust.Ul(gust.Props{gust.Class("todo-list"), gust.ID("todo-list")},
 				gust.Map(visible, s.todoRow),
 			),
 		),
-		gust.El("div", gust.Props{"class": "todo-foot"},
-			gust.El("p", gust.Props{"class": "todo-remaining", "id": "todo-remaining", "aria-live": "polite"},
+		gust.Div(gust.Props{gust.Class("todo-foot")},
+			gust.P(gust.Props{gust.Class("todo-remaining"), gust.ID("todo-remaining"), gust.AriaLive("polite")},
 				gust.Text(remainingLabel(active)),
 			),
-			gust.El("button", gust.Props{
-				"class":    "link-button",
-				"id":       "todo-clear",
-				"type":     "button",
-				"disabled": done == 0,
-				"onclick":  s.clearDone,
+			gust.Button(gust.Props{
+				gust.Class("link-button"),
+				gust.ID("todo-clear"),
+				gust.Type("button"),
+				gust.Disabled(done == 0),
+				gust.OnClick(s.clearDone),
 			}, gust.Text("Clear completed")),
 		),
 	)
@@ -329,15 +329,15 @@ func (s *site) filterButton(filter, label string, count int) gust.VNode {
 	if active {
 		class += " is-active"
 	}
-	return gust.El("button", gust.Props{
-		"class":        class,
-		"id":           "filter-" + filter,
-		"type":         "button",
-		"aria-pressed": strconv.FormatBool(active),
-		"onclick":      func() { s.filter.Set(filter) },
+	return gust.Button(gust.Props{
+		gust.Class(class),
+		gust.ID("filter-" + filter),
+		gust.Type("button"),
+		gust.AriaPressed(strconv.FormatBool(active)),
+		gust.OnClick(func() { s.filter.Set(filter) }),
 	},
 		gust.Text(label),
-		gust.El("span", gust.Props{"class": "filter-count"}, gust.Text(strconv.Itoa(count))),
+		gust.Span(gust.Props{gust.Class("filter-count")}, gust.Text(strconv.Itoa(count))),
 	)
 }
 
@@ -351,9 +351,9 @@ func (s *site) emptyState(total int) gust.VNode {
 			message = "Nothing completed yet. Plenty of time."
 		}
 	}
-	return gust.El("div", gust.Props{"class": "empty-state", "id": "todo-empty"},
+	return gust.Div(gust.Props{gust.Class("empty-state"), gust.ID("todo-empty")},
 		windMark("empty-mark"),
-		gust.El("p", nil, gust.Text(message)),
+		gust.P(nil, gust.Text(message)),
 	)
 }
 
@@ -363,23 +363,23 @@ func (s *site) todoRow(item todo) gust.VNode {
 		class += " is-done"
 	}
 	checkID := "todo-check-" + strconv.Itoa(item.id)
-	return gust.El("li", gust.Props{"class": class},
-		gust.El("label", gust.Props{"class": "todo-main", "for": checkID},
-			gust.El("input", gust.Props{
-				"class":    "todo-check",
-				"id":       checkID,
-				"type":     "checkbox",
-				"checked":  item.done,
-				"onchange": func(e gust.Event) { s.setDone(item.id, e.Checked) },
+	return gust.Li(gust.Props{gust.Class(class)},
+		gust.Label(gust.Props{gust.Class("todo-main"), gust.For(checkID)},
+			gust.Input(gust.Props{
+				gust.Class("todo-check"),
+				gust.ID(checkID),
+				gust.Type("checkbox"),
+				gust.Checked(item.done),
+				gust.OnChange(func(e gust.Event) { s.setDone(item.id, e.Checked) }),
 			}),
-			gust.El("span", gust.Props{"class": "todo-text"}, gust.Text(item.text)),
+			gust.Span(gust.Props{gust.Class("todo-text")}, gust.Text(item.text)),
 		),
-		gust.El("button", gust.Props{
-			"class":      "todo-delete",
-			"type":       "button",
-			"aria-label": "Delete " + item.text,
-			"title":      "Delete",
-			"onclick":    func() { s.remove(item.id) },
+		gust.Button(gust.Props{
+			gust.Class("todo-delete"),
+			gust.Type("button"),
+			gust.AriaLabel("Delete " + item.text),
+			gust.Title("Delete"),
+			gust.OnClick(func() { s.remove(item.id) }),
 		}, gust.Text("×")),
 	)
 }
@@ -470,29 +470,29 @@ func (s *site) visibleTodos() []todo {
 }
 
 func (s *site) devLoop() gust.VNode {
-	return gust.El("section", gust.Props{"class": "dev-loop", "id": "dev-loop", "aria-labelledby": "dev-title"},
-		gust.El("div", gust.Props{"class": "wrap dev-grid"},
-			gust.El("div", gust.Props{"class": "dev-copy"},
-				gust.El("p", gust.Props{"class": "eyebrow"}, gust.Text("The dev loop")),
-				gust.El("h2", gust.Props{"id": "dev-title"}, gust.Text("Edit Go. Watch the browser.")),
-				gust.El("p", gust.Props{"class": "section-lede"},
+	return gust.Section(gust.Props{gust.Class("dev-loop"), gust.ID("dev-loop"), gust.AriaLabelledBy("dev-title")},
+		gust.Div(gust.Props{gust.Class("wrap dev-grid")},
+			gust.Div(gust.Props{gust.Class("dev-copy")},
+				gust.P(gust.Props{gust.Class("eyebrow")}, gust.Text("The dev loop")),
+				gust.H2(gust.Props{gust.ID("dev-title")}, gust.Text("Edit Go. Watch the browser.")),
+				gust.P(gust.Props{gust.Class("section-lede")},
 					gust.Text("gust dev compiles your package, serves the folder and reloads open tabs. "+
 						"Compile errors are pushed into the page while the last good build keeps working."),
 				),
-				gust.El("ol", gust.Props{"class": "dev-steps"},
-					gust.El("li", nil,
+				gust.Ol(gust.Props{gust.Class("dev-steps")},
+					gust.Li(nil,
 						gust.Text("Run "),
-						gust.El("code", gust.Props{"class": "inline-code"}, gust.Text(`gust dev -dir examples/website -title "Gust — reactive Go, all the way to the browser"`)),
+						gust.Code(gust.Props{gust.Class("inline-code")}, gust.Text(`gust dev -dir examples/website -title "Gust — reactive Go, all the way to the browser"`)),
 						gust.Text(" and open the printed URL."),
 					),
-					gust.El("li", nil,
+					gust.Li(nil,
 						gust.Text("Edit a Go file to rebuild, or change CSS, HTML or JS to reload instantly."),
 					),
-					gust.El("li", nil,
+					gust.Li(nil,
 						gust.Text("Run "),
-						gust.El("code", gust.Props{"class": "inline-code"}, gust.Text(`gust build -dir examples/website -title "Gust — reactive Go, all the way to the browser"`)),
+						gust.Code(gust.Props{gust.Class("inline-code")}, gust.Text(`gust build -dir examples/website -title "Gust — reactive Go, all the way to the browser"`)),
 						gust.Text(" to write a self-contained site to "),
-						gust.El("code", gust.Props{"class": "inline-code"}, gust.Text("dist/")),
+						gust.Code(gust.Props{gust.Class("inline-code")}, gust.Text("dist/")),
 						gust.Text("."),
 					),
 				),
@@ -503,13 +503,13 @@ func (s *site) devLoop() gust.VNode {
 }
 
 func terminalCard() gust.VNode {
-	return gust.El("figure", gust.Props{"class": "terminal"},
-		gust.El("div", gust.Props{"class": "terminal-bar"},
+	return gust.Figure(gust.Props{gust.Class("terminal")},
+		gust.Div(gust.Props{gust.Class("terminal-bar")},
 			trafficLights(),
-			gust.El("span", gust.Props{"class": "terminal-title"}, gust.Text("~/gust — gust dev")),
+			gust.Span(gust.Props{gust.Class("terminal-title")}, gust.Text("~/gust — gust dev")),
 		),
-		gust.El("pre", gust.Props{"class": "terminal-code", "role": "region", "tabindex": "0", "aria-label": "Example gust dev terminal session"},
-			gust.El("code", nil,
+		gust.Pre(gust.Props{gust.Class("terminal-code"), gust.Role("region"), gust.Attr("tabindex", "0"), gust.AriaLabel("Example gust dev terminal session")},
+			gust.Code(nil,
 				termLine(term("$ ", "term-prompt"), term(`gust dev -dir examples/website -title "Gust — reactive Go, all the way to the browser"`, "")),
 				termLine(term("serving ", "term-dim"), term("http://localhost:8080", "term-ok")),
 				termLine(term("watching /home/you/gust for Go sources and examples/website for everything else", "term-dim")),
@@ -527,23 +527,23 @@ func terminalCard() gust.VNode {
 				termLine(term("./main.go:42:9: undefined: gust.Signal", "term-err")),
 			),
 		),
-		gust.El("figcaption", gust.Props{"class": "terminal-note"},
+		gust.Figcaption(gust.Props{gust.Class("terminal-note")},
 			gust.Text("The page keeps the last good build and shows the compiler output in an overlay."),
 		),
 	)
 }
 
 func (s *site) api() gust.VNode {
-	return gust.El("section", gust.Props{"class": "api", "id": "api", "aria-labelledby": "api-title"},
-		gust.El("div", gust.Props{"class": "wrap"},
+	return gust.Section(gust.Props{gust.Class("api"), gust.ID("api"), gust.AriaLabelledBy("api-title")},
+		gust.Div(gust.Props{gust.Class("wrap")},
 			sectionHead("Under the hood", "api-title", "A small API with sharp edges.",
-				"Six constructors cover the whole vocabulary. State lives in signals created once, outside the render function; every Set schedules a render of the root."),
-			gust.El("div", gust.Props{"class": "api-grid"},
-				gust.El("div", gust.Props{"class": "api-code"},
+				"Typed element constructors name static tags at compile time. State lives in signals created once, outside the render function; every Set schedules a render of the root."),
+			gust.Div(gust.Props{gust.Class("api-grid")},
+				gust.Div(gust.Props{gust.Class("api-code")},
 					apiCode(),
-					gust.El("ul", gust.Props{"class": "api-signatures", "aria-label": "Core API"},
+					gust.Ul(gust.Props{gust.Class("api-signatures"), gust.AriaLabel("Core API")},
 						signature("gust.NewSignal(0)"),
-						signature(`gust.El("div", props, kids...)`),
+						signature(`gust.Div(props, kids...)`),
 						signature(`gust.Text("hi")`),
 						signature("gust.Fragment(...)"),
 						signature("gust.When(ok, node)"),
@@ -551,7 +551,7 @@ func (s *site) api() gust.VNode {
 						signature(`gust.Run("#app", view)`),
 					),
 				),
-				gust.El("div", gust.Props{"class": "api-notes"},
+				gust.Div(gust.Props{gust.Class("api-notes")},
 					apiNote("Signals invalidate the root", "There are no subscriptions or selectors to wire. A Set schedules one render on the next animation frame, however many signals changed."),
 					apiNote("Positional diff, v0", "Children line up by index. Inserting at the top of a list updates every row after it; keys are deliberately not in v0."),
 					apiNote("Stdlib-only core", "The framework package has no third-party imports. Six delegated listeners on the mount container handle every event."),
@@ -580,13 +580,13 @@ func apiCode() gust.VNode {
 		codeLine(),
 		codeLine(kw("func"), gust.Text(" "), fn("view"), gust.Text("() "), pkg("gust"), gust.Text("."), typ("VNode"), gust.Text(" {")),
 		codeLine(gust.Text("    list := items."), fn("Get"), gust.Text("()")),
-		codeLine(gust.Text("    "), kw("return"), gust.Text(" "), pkg("gust"), gust.Text("."), fn("El"), gust.Text("("), tok("tok-str", `"div"`), gust.Text(", "), kw("nil"), gust.Text(",")),
+		codeLine(gust.Text("    "), kw("return"), gust.Text(" "), pkg("gust"), gust.Text("."), fn("Div"), gust.Text("("), kw("nil"), gust.Text(",")),
 		codeLine(gust.Text("        "), pkg("gust"), gust.Text("."), fn("When"), gust.Text("("), fn("len"), gust.Text("(list) == "), num("0"), gust.Text(",")),
 		codeLine(gust.Text("            "), pkg("gust"), gust.Text("."), fn("Text"), gust.Text("("), tok("tok-str", `"Nothing left."`), gust.Text("),")),
 		codeLine(gust.Text("        ),")),
-		codeLine(gust.Text("        "), pkg("gust"), gust.Text("."), fn("El"), gust.Text("("), tok("tok-str", `"ul"`), gust.Text(", "), kw("nil"), gust.Text(",")),
+		codeLine(gust.Text("        "), pkg("gust"), gust.Text("."), fn("Ul"), gust.Text("("), kw("nil"), gust.Text(",")),
 		codeLine(gust.Text("            "), pkg("gust"), gust.Text("."), fn("Map"), gust.Text("(list, "), kw("func"), gust.Text("(t "), typ("Todo"), gust.Text(") "), pkg("gust"), gust.Text("."), typ("VNode"), gust.Text(" {")),
-		codeLine(gust.Text("                "), kw("return"), gust.Text(" "), pkg("gust"), gust.Text("."), fn("El"), gust.Text("("), tok("tok-str", `"li"`), gust.Text(", "), kw("nil"), gust.Text(",")),
+		codeLine(gust.Text("                "), kw("return"), gust.Text(" "), pkg("gust"), gust.Text("."), fn("Li"), gust.Text("("), kw("nil"), gust.Text(",")),
 		codeLine(gust.Text("                    "), pkg("gust"), gust.Text("."), fn("Text"), gust.Text("(t.Text),")),
 		codeLine(gust.Text("                )")),
 		codeLine(gust.Text("            }),")),
@@ -597,124 +597,124 @@ func apiCode() gust.VNode {
 }
 
 func (s *site) footer() gust.VNode {
-	return gust.El("footer", gust.Props{"class": "site-footer"},
-		gust.El("div", gust.Props{"class": "wrap footer-inner"},
-			gust.El("div", gust.Props{"class": "footer-top"},
-				gust.El("div", gust.Props{"class": "footer-brand"},
-					gust.El("a", gust.Props{"class": "brand brand--footer", "href": "#top", "aria-label": "Gust, back to top"},
+	return gust.Footer(gust.Props{gust.Class("site-footer")},
+		gust.Div(gust.Props{gust.Class("wrap footer-inner")},
+			gust.Div(gust.Props{gust.Class("footer-top")},
+				gust.Div(gust.Props{gust.Class("footer-brand")},
+					gust.A(gust.Props{gust.Class("brand brand--footer"), gust.Href("#top"), gust.AriaLabel("Gust, back to top")},
 						windMark("wind-mark"),
-						gust.El("span", gust.Props{"class": "brand-name"}, gust.Text("gust")),
+						gust.Span(gust.Props{gust.Class("brand-name")}, gust.Text("gust")),
 					),
-					gust.El("p", nil, gust.Text("Reactive Go, all the way to the browser.")),
+					gust.P(nil, gust.Text("Reactive Go, all the way to the browser.")),
 				),
-				gust.El("nav", gust.Props{"class": "footer-nav", "aria-label": "Footer"},
+				gust.Nav(gust.Props{gust.Class("footer-nav"), gust.AriaLabel("Footer")},
 					navLink("#demos", "Demos"),
 					navLink("#dev-loop", "Dev loop"),
 					navLink("#api", "Source / API"),
-					gust.El("a", gust.Props{"class": "nav-link", "href": "https://github.com/eliothedeman/gust", "rel": "noopener"},
+					gust.A(gust.Props{gust.Class("nav-link"), gust.Href("https://github.com/eliothedeman/gust"), gust.Rel("noopener")},
 						gust.Text("GitHub"),
 					),
 				),
 			),
-			gust.El("div", gust.Props{"class": "footer-bottom"},
-				gust.El("p", gust.Props{"class": "footer-meta"},
+			gust.Div(gust.Props{gust.Class("footer-bottom")},
+				gust.P(gust.Props{gust.Class("footer-meta")},
 					gust.Text("Built with Go and WebAssembly. No trackers, no external requests."),
 				),
-				gust.El("a", gust.Props{"class": "back-top", "href": "#top"}, gust.Text("Back to top ↑")),
+				gust.A(gust.Props{gust.Class("back-top"), gust.Href("#top")}, gust.Text("Back to top ↑")),
 			),
 		),
 	)
 }
 
 func sectionHead(eyebrow, id, title, lede string) gust.VNode {
-	return gust.El("div", gust.Props{"class": "section-head"},
-		gust.El("p", gust.Props{"class": "eyebrow"}, gust.Text(eyebrow)),
-		gust.El("h2", gust.Props{"id": id}, gust.Text(title)),
-		gust.El("p", gust.Props{"class": "section-lede"}, gust.Text(lede)),
+	return gust.Div(gust.Props{gust.Class("section-head")},
+		gust.P(gust.Props{gust.Class("eyebrow")}, gust.Text(eyebrow)),
+		gust.H2(gust.Props{gust.ID(id)}, gust.Text(title)),
+		gust.P(gust.Props{gust.Class("section-lede")}, gust.Text(lede)),
 	)
 }
 
 func feature(number, title, body string) gust.VNode {
-	return gust.El("article", gust.Props{"class": "feature"},
-		gust.El("span", gust.Props{"class": "feature-number", "aria-hidden": "true"}, gust.Text(number)),
-		gust.El("h3", nil, gust.Text(title)),
-		gust.El("p", nil, gust.Text(body)),
+	return gust.Article(gust.Props{gust.Class("feature")},
+		gust.Span(gust.Props{gust.Class("feature-number"), gust.AriaHidden("true")}, gust.Text(number)),
+		gust.H3(nil, gust.Text(title)),
+		gust.P(nil, gust.Text(body)),
 	)
 }
 
 func navLink(href, label string) gust.VNode {
-	return gust.El("a", gust.Props{"class": "nav-link", "href": href}, gust.Text(label))
+	return gust.A(gust.Props{gust.Class("nav-link"), gust.Href(href)}, gust.Text(label))
 }
 
 func liveBadge() gust.VNode {
-	return gust.El("span", gust.Props{"class": "live-badge"},
-		gust.El("span", gust.Props{"class": "live-dot", "aria-hidden": "true"}),
+	return gust.Span(gust.Props{gust.Class("live-badge")},
+		gust.Span(gust.Props{gust.Class("live-dot"), gust.AriaHidden("true")}),
 		gust.Text("live"),
 	)
 }
 
 func apiNote(title, body string) gust.VNode {
-	return gust.El("div", gust.Props{"class": "api-note"},
-		gust.El("h3", nil, gust.Text(title)),
-		gust.El("p", nil, gust.Text(body)),
+	return gust.Div(gust.Props{gust.Class("api-note")},
+		gust.H3(nil, gust.Text(title)),
+		gust.P(nil, gust.Text(body)),
 	)
 }
 
 func signature(text string) gust.VNode {
-	return gust.El("li", gust.Props{"class": "sig"}, gust.Text(text))
+	return gust.Li(gust.Props{gust.Class("sig")}, gust.Text(text))
 }
 
 // windMark draws three short rules, the site's decorative wind mark.
 func windMark(class string) gust.VNode {
-	return gust.El("span", gust.Props{"class": class, "aria-hidden": "true"},
-		gust.El("span", gust.Props{"class": "wind-line wind-line--1"}),
-		gust.El("span", gust.Props{"class": "wind-line wind-line--2"}),
-		gust.El("span", gust.Props{"class": "wind-line wind-line--3"}),
+	return gust.Span(gust.Props{gust.Class(class), gust.AriaHidden("true")},
+		gust.Span(gust.Props{gust.Class("wind-line wind-line--1")}),
+		gust.Span(gust.Props{gust.Class("wind-line wind-line--2")}),
+		gust.Span(gust.Props{gust.Class("wind-line wind-line--3")}),
 	)
 }
 
 func codeCard(file, note string, lines ...gust.VNode) gust.VNode {
-	return gust.El("figure", gust.Props{"class": "code-card"},
-		gust.El("div", gust.Props{"class": "code-bar"},
+	return gust.Figure(gust.Props{gust.Class("code-card")},
+		gust.Div(gust.Props{gust.Class("code-bar")},
 			trafficLights(),
-			gust.El("span", gust.Props{"class": "code-file"}, gust.Text(file)),
-			gust.El("span", gust.Props{"class": "code-lang"}, gust.Text("Go")),
+			gust.Span(gust.Props{gust.Class("code-file")}, gust.Text(file)),
+			gust.Span(gust.Props{gust.Class("code-lang")}, gust.Text("Go")),
 		),
-		gust.El("pre", gust.Props{"class": "code", "role": "region", "tabindex": "0", "aria-label": "Go source: " + file},
-			gust.El("code", nil, lines...),
+		gust.Pre(gust.Props{gust.Class("code"), gust.Role("region"), gust.Attr("tabindex", "0"), gust.AriaLabel("Go source: " + file)},
+			gust.Code(nil, lines...),
 		),
-		gust.El("figcaption", gust.Props{"class": "code-note"},
-			gust.El("span", gust.Props{"class": "code-note-dot", "aria-hidden": "true"}),
+		gust.Figcaption(gust.Props{gust.Class("code-note")},
+			gust.Span(gust.Props{gust.Class("code-note-dot"), gust.AriaHidden("true")}),
 			gust.Text(note),
 		),
 	)
 }
 
 func trafficLights() gust.VNode {
-	return gust.El("span", gust.Props{"class": "traffic", "aria-hidden": "true"},
-		gust.El("span", gust.Props{"class": "dot dot--red"}),
-		gust.El("span", gust.Props{"class": "dot dot--amber"}),
-		gust.El("span", gust.Props{"class": "dot dot--green"}),
+	return gust.Span(gust.Props{gust.Class("traffic"), gust.AriaHidden("true")},
+		gust.Span(gust.Props{gust.Class("dot dot--red")}),
+		gust.Span(gust.Props{gust.Class("dot dot--amber")}),
+		gust.Span(gust.Props{gust.Class("dot dot--green")}),
 	)
 }
 
 func codeLine(nodes ...gust.VNode) gust.VNode {
-	return gust.El("span", gust.Props{"class": "src-line"}, nodes...)
+	return gust.Span(gust.Props{gust.Class("src-line")}, nodes...)
 }
 
 func termLine(nodes ...gust.VNode) gust.VNode {
-	return gust.El("span", gust.Props{"class": "term-line"}, nodes...)
+	return gust.Span(gust.Props{gust.Class("term-line")}, nodes...)
 }
 
 func term(text, class string) gust.VNode {
 	if class == "" {
 		return gust.Text(text)
 	}
-	return gust.El("span", gust.Props{"class": class}, gust.Text(text))
+	return gust.Span(gust.Props{gust.Class(class)}, gust.Text(text))
 }
 
 func tok(class, text string) gust.VNode {
-	return gust.El("span", gust.Props{"class": class}, gust.Text(text))
+	return gust.Span(gust.Props{gust.Class(class)}, gust.Text(text))
 }
 
 func kw(text string) gust.VNode  { return tok("tok-kw", text) }
