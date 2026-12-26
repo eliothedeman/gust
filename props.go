@@ -61,14 +61,12 @@ func Attr[T AttributeValue](name string, value T) Property {
 	return attribute(name, value)
 }
 
-// Class constructs a class attribute.
+// Class constructs a class attribute. Names may refer to classes registered
+// with RegisterClass during package initialization.
 func Class(value string) Property { return attribute("class", value) }
 
 // ID constructs an id attribute.
 func ID(value string) Property { return attribute("id", value) }
-
-// Style constructs a style attribute.
-func Style(value string) Property { return attribute("style", value) }
 
 // Href constructs an href attribute.
 func Href(value string) Property { return attribute("href", value) }

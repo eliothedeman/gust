@@ -40,7 +40,8 @@ type handlerEntry struct {
 // done; later renders run on animation frames.
 //
 // Mount panics if no element matches selector or if a root is already
-// mounted: a page has exactly one mounted root.
+// mounted: a page has exactly one mounted root. Classes registered with
+// RegisterClass are installed before the first render.
 func Mount(selector string, render func() VNode) {
 	if mounted {
 		panic("gust: Mount: a root is already mounted; gust mounts exactly one root per page")
@@ -50,6 +51,7 @@ func Mount(selector string, render func() VNode) {
 	if container.IsNull() || container.IsUndefined() {
 		panic("gust: Mount: no element matches selector " + strconv.Quote(selector))
 	}
+	installRegisteredClasses(doc)
 	mounted = true
 	container.Set("textContent", "")
 	frame = js.FuncOf(func(js.Value, []js.Value) any {
