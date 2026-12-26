@@ -36,6 +36,61 @@
 // and [OnClick]; [Attr] supports custom ARIA and data attributes. Use [El] for
 // dynamic or uncommon tag names.
 //
+// # Styling
+//
+// [CSSStyle] has typed fields for common layout, flex/grid, typography, color,
+// border, and visual declarations; not every CSS property has a field. Build
+// it inside the view when values depend on signals so dynamic values are
+// serialized on each render. Empty fields are omitted, and serialization is
+// deterministic and produces an inline style attribute.
+//
+//	gust.Div(gust.Props{
+//		gust.Style(gust.CSSStyle{
+//			Display:    "flex",
+//			Gap:        gust.Px(12),
+//			Padding:    gust.Px(24),
+//			Background: "#fff",
+//		}),
+//	}, gust.Text("Styled entirely in Go"))
+//
+// [Px], [Rem], [EmUnit] and [Percent] accept int, int64 or float64 and return CSS
+// unit strings. Use [Style] with a raw string, such as Style("color: red"),
+// for uncommon properties or complete custom declarations. Inline styles need
+// no CSS file; existing style.css files remain supported. [CSSStyle] and [Style]
+// serialize inline declarations only; they do not make Gust a general CSS
+// parser or stylesheet generator. See examples/styled for an app that uses
+// init-time class registration without a stylesheet.
+//
+// ## Init-time class registration
+//
+// Use [RegisterClass] in an init function to register reusable named classes
+// before mounting. It accepts either a [CSSStyle] or a raw declaration string:
+//
+//	func init() {
+//		gust.RegisterClass("card", gust.CSSStyle{
+//			Padding:      gust.Px(24),
+//			Background:   "#fff",
+//			BorderRadius: gust.Px(12),
+//		})
+//		gust.RegisterClass("muted", "color:#5d6b82;")
+//	}
+//
+//	// Later, in a view:
+//	gust.Div(gust.Props{gust.Class("card")}, gust.Text("Registered class"))
+//
+// DOM installation is deferred until mount: Gust creates or updates a
+// <style data-gust-classes> element in document.head (or documentElement if
+// head is absent), with class rules sorted by name. Signal [Mount] and Elm
+// [MountProgram] share this behavior. Register before mounting; registration
+// after mounting panics. Names must be single ASCII identifiers starting with
+// a letter or underscore and containing only letters, digits, hyphens, or
+// underscores. Empty or invalid names, empty declarations, and duplicates
+// panic.
+//
+// [RegisterClass] generates named class rules only, not arbitrary selectors,
+// pseudo-classes, media queries, or global styles. Raw declaration strings are
+// supported for uncommon properties or complete custom declarations.
+//
 // # Elm architecture
 //
 // [Program] provides an alternative to direct signal writes: a single Model,
